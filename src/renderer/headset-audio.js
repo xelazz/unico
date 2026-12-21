@@ -1,5 +1,5 @@
 'use strict';
-// Cuffie HS80: controllo e riparazione di audio e microfono (solo impostazioni di Windows).
+// Audio e microfono in uso: controllo e riparazione (solo impostazioni di Windows).
 (function headsetAudio() {
   const ok = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const bad = '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>';
@@ -28,10 +28,10 @@
     $('#st-on').checked = !!r.settings.enabled;
     $('#st-vol').value = r.settings.volume; $('#st-pct').textContent = `${r.settings.volume}%`;
     if (typeof paintRange === 'function') paintRange($('#st-vol'));
-    stNote(r.state, r.settings.enabled, r.headsetOn);
+    stNote(r.state, r.settings.enabled);
   }
-  function stNote(st, on, headsetOn) {
-    $('#st-note').textContent = !on ? '' : headsetOn === false ? 'Si accende quando le cuffie sono accese e gestite da Unico (iCUE chiuso).'
+  function stNote(st, on) {
+    $('#st-note').textContent = !on ? ''
       : st && st.on ? `Attivo${st.latencyMs ? ` · ritardo circa ${st.latencyMs} ms` : ''}.` : st && st.error ? `Non partito: ${st.error}` : 'Avvio…';
   }
   $('#st-on').addEventListener('change', async () => { const r = await api.sidetoneSet({ enabled: $('#st-on').checked }); stNote(r.state, r.settings.enabled); setTimeout(stLoad, 1500); });

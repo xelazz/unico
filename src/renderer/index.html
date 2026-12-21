@@ -399,12 +399,12 @@
         </div>
         <div class="tab" data-tab="mic">
           <div class="card glass" id="ha-card">
-            <div class="card-head"><div><h3>Cuffie HS80: audio e microfono</h3><p class="muted">Controlla tutto quello che serve perché audio e microfono delle cuffie funzionino senza iCUE. Unico cambia solo impostazioni di Windows, mai le cuffie.</p></div>
+            <div class="card-head"><div><h3>Audio e microfono</h3><p class="muted">Controlla che le cuffie o gli auricolari che stai usando funzionino: dispositivo, volume, silenziamento e permessi. Unico cambia solo impostazioni di Windows.</p></div>
               <div class="row"><button class="btn ghost small" id="ha-check">Ricontrolla</button><button class="btn primary small" id="ha-fix">Sistema</button></div></div>
             <ul class="ha-list" id="ha-list"><li class="muted">Caricamento…</li></ul>
           </div>
           <div class="card glass" id="st-card">
-            <div class="card-head"><div><h3>Senti la tua voce (sidetone)</h3><p class="muted">Come in iCUE: la tua voce torna nelle cuffie mentre parli, così non urli. È fatto da Windows, quindi c'è un ritardo piccolo (pochi centesimi di secondo).</p></div>
+            <div class="card-head"><div><h3>Senti la tua voce (sidetone)</h3><p class="muted">La tua voce torna nelle cuffie mentre parli, così non urli. Si accende solo con cuffie o auricolari, mai dagli altoparlanti. È fatto da Windows: c'è un piccolo ritardo, più alto con le cuffie Bluetooth.</p></div>
               <label class="switch inline"><input type="checkbox" id="st-on"><span></span></label></div>
             <div class="row"><span class="muted">Volume</span><input type="range" min="0" max="100" id="st-vol" class="grow"><b id="st-pct">40%</b></div>
             <p class="muted" id="st-note"></p>
@@ -514,7 +514,7 @@
             <div class="card glass tile"><div class="tile-head"><h3>PC</h3><b class="big-num small" id="r-up">—</b></div><dl class="facts small" id="r-pc-facts"></dl></div>
           </div>
           <div class="card glass">
-            <div class="card-head"><div><h3>Overlay in gioco</h3><p class="muted">Un riquadro sempre in primo piano con CPU, GPU, temperature, RAM, batteria di mouse e cuffie e ora. Scorciatoia: <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>O</kbd>. Si vede sopra i giochi in finestra o "a schermo intero senza bordi"; per gli FPS usa l'overlay NVIDIA (<kbd>Alt</kbd>+<kbd>R</kbd>).</p></div>
+            <div class="card-head"><div><h3>Overlay in gioco</h3><p class="muted">Un riquadro sempre in primo piano con CPU, GPU, temperature, RAM, batterie e ora. Scorciatoia: <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>O</kbd>. Si vede sopra i giochi in finestra o "a schermo intero senza bordi"; per gli FPS usa l'overlay NVIDIA (<kbd>Alt</kbd>+<kbd>R</kbd>).</p></div>
               <label class="switch"><input type="checkbox" id="ov-on"><span></span></label></div>
             <div class="chips" id="ov-corner"><button data-v="tl">In alto a sinistra</button><button data-v="tr">In alto a destra</button><button data-v="bl">In basso a sinistra</button><button data-v="br">In basso a destra</button></div>
             <label class="switch inline spaced"><input type="checkbox" id="ov-game"><span></span>Mostralo solo mentre giochi (con un gioco riconosciuto aperto)</label>
@@ -562,7 +562,7 @@
           </div>
           <div class="card glass">
             <div class="card-head"><div><h3>Diagnosi rete</h3><p class="muted">Misura il ritardo verso il router, internet e il server di gioco, e ti dice dove nasce il lag.</p></div>
-              <div class="fields"><label class="field">Server di gioco <select id="net-game"><option value="104.160.141.3">League of Legends EUW</option><option value="1.1.1.1">Nessuno (solo internet)</option></select></label><button class="btn primary" id="net-run">Analizza</button></div></div>
+              <div class="fields"><label class="field">Server di gioco <select id="net-game"><optgroup label="Fortnite"><option value="ping-de.ds.on.epicgames.com">Fortnite Europa · Germania</option><option value="ping-fr.ds.on.epicgames.com">Fortnite Europa · Francia</option><option value="ping-gb.ds.on.epicgames.com">Fortnite Europa · Regno Unito</option></optgroup><optgroup label="Altri"><option value="104.160.141.3">League of Legends EUW</option><option value="1.1.1.1">Nessuno (solo internet)</option></optgroup></select></label><button class="btn primary" id="net-run">Analizza</button></div></div>
             <div id="net-results" class="net-results"></div>
             <p class="verdict" id="net-verdict"></p>
           </div>
@@ -585,7 +585,7 @@
             <div class="card glass">
               <h3>Avvio e batterie</h3>
               <label class="switch inline"><input type="checkbox" id="set-start"><span></span>Avvia con Windows, nella barra delle applicazioni</label>
-              <div class="row"><button class="btn ghost small" id="app-quit">Esci da Unico</button><span class="muted">Chiude Unico del tutto e rimette le cuffie in modalità normale.</span></div>
+              <div class="row"><button class="btn ghost small" id="app-quit">Esci da Unico</button><span class="muted">Chiude Unico del tutto, anche dalla barra delle applicazioni.</span></div>
               <label class="field">Avvisa con batteria sotto <select id="set-notify"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option></select></label>
             </div>
           </div>

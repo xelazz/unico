@@ -549,16 +549,14 @@ const handle = (name, fn) => ipcMain.handle(name, async (_e, arg) => {
   try { return await fn(arg); } catch (e) { log(`${name}: ${e.stack || e.message}`); return { ok: false, error: e.message }; }
 });
 
-// --- Audio e microfono delle cuffie (senza iCUE) --------------------------------
+// --- Audio e microfono in uso (qualsiasi cuffia o auricolare) ----------------------
 const audioCheck = require('./system/audiocheck');
-const ICUE_PATHS = ['Corsair iCUE5 Software', 'Corsair iCUE4 Software', 'CORSAIR iCUE 4 Software', 'CORSAIR iCUE Software'].map((d) => path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Corsair', d, 'iCUE.exe'));
-const icueInstalled = () => !MOCK && ICUE_PATHS.some((p) => { try { return fs.existsSync(p); } catch (e) { return false; } });
 async function headsetAudioCheck() {
   const [render, capture] = await Promise.all([sys.audioDevices('render'), sys.audioDevices('capture')]);
-  const ids = [...render, ...capture].filter(audioCheck.isHs80).map((d) => d.id);
+  const ids = [...render, ...capture].filter((d) => d.isDefault || d.isDefaultComm).map((d) => d.id);
   let extra = {};
-  try { extra = await sys.audioCheck(ids); } catch (e) { log(`audio cuffie: ${e.message}`); }
-  return audioCheck.analyze({ render, capture, extra, hw: state.headset || {}, icue: { installed: icueInstalled(), running: !!icueOpen } });
+  try { extra = await sys.audioCheck(ids); } catch (e) { log(`audio: ${e.message}`); }
+  return audioCheck.analyze({ render, capture, extra });
 }
 async function headsetAudioFix() {
   const before = await headsetAudioCheck();
@@ -598,8 +596,7 @@ async function onHeadsetMaybeOn() {
 let sidetoneWin = null, sidetoneState = { on: false };
 function syncSidetone() {
   const cfg = settings.sidetone || {};
-  const hs = state.headset || {};
-  const want = !!cfg.enabled && !MOCK && hs.connected && !hs.off && !hs.managed;
+  const want = !!cfg.enabled && !MOCK;
   if (want && (!sidetoneWin || sidetoneWin.isDestroyed())) {
     sidetoneWin = new BrowserWindow({ show: false, skipTaskbar: true, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
     sidetoneWin.loadFile(path.join(__dirname, 'sidetone', 'sidetone.html'));
@@ -620,7 +617,7 @@ handle('sidetone:set', async (patch) => {
   syncSidetone();
   return { ok: true, settings: settings.sidetone, state: sidetoneState };
 });
-handle('sidetone:get', async () => ({ settings: settings.sidetone, state: sidetoneState, headsetOn: !!(state.headset && state.headset.connected && !state.headset.off && !state.headset.managed) }));
+handle('sidetone:get', async () => ({ settings: settings.sidetone, state: sidetoneState }));
 
 // --- Controllo dal telefono ---------------------------------------------------------
 async function defaultOutput() {

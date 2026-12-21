@@ -15,6 +15,11 @@ Le pagine Mouse, Cuffie e Tastiera, le loro schede in Home e "Luci di tutte le p
 stati tolti insieme ai loro test; il simulatore `test/fake-hid.js` elenca le periferiche di questo PC e
 rifiuta ogni apertura.
 
+Audio → Microfono controlla l'uscita e il microfono **predefiniti di Windows** (qualsiasi cuffia), e il
+sidetone usa gli stessi dispositivi ma parte solo se l'uscita sono cuffie o auricolari (`isHeadphones`
+in `system/audiocheck.js` e in `sidetone/sidetone.js`). Diagnosi rete ha i server Fortnite Europa
+(endpoint ufficiali Epic `ping-de/fr/gb.ds.on.epicgames.com`).
+
 Tutto il resto non dipende dalle periferiche e funziona su qualsiasi PC Windows 10/11: audio (uscita,
 volume per app, microfono con controllo e riparazione), batterie (pannello dall'icona, anelli sul bordo,
 dispositivi Bluetooth e telefono, storico), telefono Android con scrcpy, giochi, strumenti, sistema,

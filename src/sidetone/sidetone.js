@@ -1,10 +1,17 @@
 'use strict';
-// Sidetone software: la voce dal microfono delle cuffie torna nelle cuffie, con un ritardo minimo.
+// Sidetone software: la voce dal microfono di Windows torna nelle cuffie in uso, con un ritardo minimo.
 // Tutto passa da Windows (registrazione e riproduzione normali): alle cuffie non viene mandato niente.
+// Parte solo se l'uscita di Windows sono cuffie o auricolari: dagli altoparlanti fischierebbe.
 const api = window.unico;
 let ctx = null, gain = null, stream = null, cfg = { volume: 40 };
 
-const isHs80 = (d) => /HS80/i.test(d.label || '');
+const isHeadphones = (label) => /cuffi|auricolar|headset|headphone|earpods|earbuds|airpods|buds|hands-free|vivavoce|g435/i.test(label || '');
+// Chromium chiama "default" il predefinito di Windows, con etichetta "Predefinito - <nome>": trovo il vero
+const realOf = (devs, kind) => {
+  const def = devs.find((d) => d.kind === kind && d.deviceId === 'default');
+  const name = def ? def.label.replace(/^[^-]*-\s*/, '') : '';
+  return devs.find((d) => d.kind === kind && d.deviceId !== 'default' && d.deviceId !== 'communications' && d.label === name) || null;
+};
 async function start() {
   stop();
   try {
@@ -12,11 +19,12 @@ async function start() {
     const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
     probe.getTracks().forEach((t) => t.stop());
     const devs = await navigator.mediaDevices.enumerateDevices();
-    const mic = devs.find((d) => d.kind === 'audioinput' && isHs80(d) && d.deviceId !== 'default' && d.deviceId !== 'communications');
-    const out = devs.find((d) => d.kind === 'audiooutput' && isHs80(d) && d.deviceId !== 'default' && d.deviceId !== 'communications');
-    if (!mic) return report({ ok: false, error: 'Microfono delle cuffie non trovato' });
+    const mic = realOf(devs, 'audioinput');
+    const out = realOf(devs, 'audiooutput');
+    if (!mic) return report({ ok: false, error: 'Windows non ha un microfono in uso' });
+    if (!out) return report({ ok: false, error: 'Windows non ha un\'uscita audio in uso' });
     // solo nelle cuffie: mai dagli altoparlanti, farebbe fischiare
-    if (!out) return report({ ok: false, error: 'Uscita audio delle cuffie non trovata' });
+    if (!isHeadphones(out.label)) return report({ ok: false, error: `l'audio esce da ${out.label}: si accende solo con cuffie o auricolari` });
     stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: mic.deviceId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, latency: 0 } });
     ctx = new AudioContext({ latencyHint: 'interactive' });
     if (!ctx.setSinkId) { stop(); return report({ ok: false, error: 'Questa versione non sa scegliere l\'uscita audio' }); }

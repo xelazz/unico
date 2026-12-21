@@ -72,11 +72,11 @@ class FakeSystem {
   async suspend() { return true; }
   async audioDevices(flow) {
     if (flow === 'capture') return [
-      { id: 'mic-hs80', name: 'Microfono (CORSAIR HS80 RGB Wireless)', volume: 82, muted: false, isDefault: true, isDefaultComm: true, peak: 12 },
+      { id: 'mic-g435', name: 'Auricolare (G435 Wireless Gaming Headset)', volume: 82, muted: false, isDefault: true, isDefaultComm: true, peak: 12 },
       { id: 'mic-int', name: 'Gruppo microfoni (Realtek)', volume: 70, muted: false, isDefault: false, peak: 0 },
     ];
     return [
-      { id: 'out-hs80', name: 'Cuffie (CORSAIR HS80 RGB Wireless)', volume: 46, muted: false, isDefault: true, isDefaultComm: false, peak: 38 },
+      { id: 'out-g435', name: 'Cuffie (G435 Wireless Gaming Headset)', volume: 46, muted: false, isDefault: true, isDefaultComm: false, peak: 38 },
       { id: 'out-spk', name: 'Altoparlanti (Realtek)', volume: 70, muted: false, isDefault: false, peak: 0 },
       { id: 'out-phl', name: 'PHL 273V7 (NVIDIA High Definition Audio)', volume: 100, muted: false, isDefault: false, peak: 0 },
     ];

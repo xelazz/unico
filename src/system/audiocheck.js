@@ -1,48 +1,44 @@
 'use strict';
-// Controllo audio e microfono delle HS80 senza iCUE. Tutto avviene in Windows (dispositivo predefinito,
-// volume, silenziamento): alle cuffie non viene mandato nessun comando, quindi niente può bloccarle.
+// Controllo di audio e microfono che Windows sta usando (qualsiasi cuffia, auricolare o altoparlante).
+// Tutto avviene in Windows (dispositivo predefinito, volume, silenziamento): alle periferiche non viene
+// mandato nessun comando, quindi niente può bloccarle.
 
-const isHs80 = (d) => /HS80/i.test((d && d.name) || '');
 const guidOf = (id) => { const m = String(id || '').match(/\{[0-9a-f-]{36}\}$/i); return m ? m[0] : null; };
+// cuffie e auricolari: l'unica uscita su cui è sicuro rimandare la voce (dagli altoparlanti fischierebbe)
+const isHeadphones = (name) => /cuffi|auricolar|headset|headphone|earpods|earbuds|airpods|buds|hands-free|vivavoce|g435/i.test(String(name || ''));
+// nome leggibile: "Cuffie (G435 Wireless Gaming Headset)" → "G435 Wireless Gaming Headset"
+const shortName = (d) => { const n = String((d && d.name) || ''); const m = n.match(/\(([^)]+)\)\s*$/); return m ? m[1] : n; };
 
 // render/capture: liste da audioDevices; extra: { apo: { id: bool }, privacy: { user, desktop, machine } }
-// hw: stato letto dalle cuffie ({ connected, off, micMuted }); icue: { installed, running }
-function analyze({ render = [], capture = [], extra = {}, hw = {}, icue = {} }) {
-  const out = render.find(isHs80) || null;
-  const mic = capture.find(isHs80) || null;
+function analyze({ render = [], capture = [], extra = {} }) {
+  const out = render.find((d) => d.isDefault) || null;
+  const outComm = render.find((d) => d.isDefaultComm) || null;
+  const mic = capture.find((d) => d.isDefault) || null;
+  const micComm = capture.find((d) => d.isDefaultComm) || null;
   const items = [];
   const add = (key, ok, title, detail, fix = null) => items.push({ key, ok: !!ok, title, detail, fix });
 
-  if (!out && !mic) {
-    add('found', false, 'Cuffie non viste da Windows', hw.off ? 'Il ricevitore c\'è ma le cuffie sono spente: accendile.' : 'Accendi le cuffie e controlla che il ricevitore sia collegato.');
-    return { out, mic, items, ok: false, fixable: false };
-  }
-
   if (out) {
-    add('outDefault', out.isDefault && out.isDefaultComm, 'Audio nelle cuffie',
-      out.isDefault && out.isDefaultComm ? 'Le cuffie sono l\'uscita audio di Windows, anche per le chiamate.' : out.isDefault ? 'Le chiamate (Discord, Teams) escono da un altro dispositivo.' : 'Windows sta facendo uscire l\'audio da un altro dispositivo.', 'outDefault');
-    add('outMuted', !out.muted, 'Audio non silenziato', out.muted ? 'L\'uscita delle cuffie è silenziata in Windows.' : 'Non silenziato.', 'outMuted');
-    add('outVolume', out.volume >= 5, 'Volume delle cuffie', out.volume >= 5 ? `${out.volume}%.` : `${out.volume}%: non senti niente.`, 'outVolume');
-  } else add('out', false, 'Uscita audio delle cuffie', 'Windows non vede l\'uscita audio delle cuffie.');
+    const same = !outComm || outComm.id === out.id;
+    add('outDefault', same, `Audio: ${shortName(out)}`,
+      same ? 'È l\'uscita audio di Windows, anche per le chiamate.' : `Le chiamate (Discord, Teams) escono da ${shortName(outComm)}.`, 'outDefault');
+    add('outMuted', !out.muted, 'Audio non silenziato', out.muted ? 'L\'uscita audio è silenziata in Windows.' : 'Non silenziato.', 'outMuted');
+    add('outVolume', out.volume >= 5, 'Volume dell\'audio', out.volume >= 5 ? `${out.volume}%.` : `${out.volume}%: non senti niente.`, 'outVolume');
+  } else add('out', false, 'Uscita audio', 'Windows non ha un\'uscita audio: collega o accendi cuffie o altoparlanti.');
 
   if (mic) {
-    add('micDefault', mic.isDefault && mic.isDefaultComm, 'Microfono delle cuffie in uso',
-      mic.isDefault && mic.isDefaultComm ? 'È il microfono predefinito di Windows, anche per le chiamate.' : 'Windows sta usando un altro microfono' + (mic.isDefault ? ' per le chiamate.' : '.'), 'micDefault');
-    add('micMuted', !mic.muted, 'Microfono attivo in Windows', mic.muted ? 'Il microfono delle cuffie è silenziato in Windows.' : 'Non silenziato.', 'micMuted');
+    const same = !micComm || micComm.id === mic.id;
+    add('micDefault', same, `Microfono: ${shortName(mic)}`,
+      same ? 'È il microfono di Windows, anche per le chiamate.' : `Nelle chiamate Windows usa ${shortName(micComm)}.`, 'micDefault');
+    add('micMuted', !mic.muted, 'Microfono attivo in Windows', mic.muted ? 'Il microfono è silenziato in Windows.' : 'Non silenziato.', 'micMuted');
     add('micVolume', mic.volume >= 30, 'Volume del microfono', mic.volume >= 30 ? `${mic.volume}%.` : `Solo ${mic.volume}%: gli altri ti sentono poco o niente.`, 'micVolume');
     const apoOnMic = extra.apo && extra.apo[mic.id];
     add('micApo', !apoOnMic, 'Nessun filtro sul microfono', apoOnMic ? 'Equalizer APO è installato sul microfono e può bloccarlo. Va tolto dal Configurator di Equalizer APO (serve il "Sì" da amministratore).' : 'Equalizer APO non tocca il microfono.');
-  } else add('mic', false, 'Microfono delle cuffie', 'Windows non vede il microfono delle cuffie.');
-
-  if (hw.micMuted) add('boom', false, 'Asta del microfono', 'L\'asta è alzata: il microfono è spento dalle cuffie stesse. Abbassala.');
-  else if (hw.micMuted === false) add('boom', true, 'Asta del microfono', 'Abbassata, microfono acceso.');
+  } else add('mic', false, 'Microfono', 'Windows non ha un microfono: collega o accendi cuffie o auricolari.');
 
   const p = extra.privacy || {};
   const denied = [p.machine, p.user, p.desktop].some((v) => String(v || '').toLowerCase() === 'deny');
   add('privacy', !denied, 'Permesso microfono di Windows', denied ? 'In Privacy e sicurezza → Microfono l\'accesso è disattivato: le app non possono usarlo.' : 'Le app possono usare il microfono.', denied ? 'privacy' : null);
-
-  if (icue.running) add('icue', false, 'iCUE', 'iCUE è ancora aperto: finché c\'è, Unico lascia le cuffie a lui.');
-  else if (icue.installed) add('icue', true, 'iCUE', 'Installato ma chiuso: le cuffie le gestisce Unico.');
 
   const bad = items.filter((i) => !i.ok);
   return { out, mic, items, ok: bad.length === 0, fixable: bad.some((i) => i.fix && i.fix !== 'privacy') };
@@ -61,4 +57,4 @@ function fixPlan(result) {
   return steps;
 }
 
-module.exports = { analyze, fixPlan, isHs80, guidOf };
+module.exports = { analyze, fixPlan, guidOf, isHeadphones, shortName };

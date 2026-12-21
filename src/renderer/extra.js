@@ -251,14 +251,18 @@ $('#c-bin-btn').onclick = async (e) => {
   loadClean();
 };
 
+// il server di gioco scelto resta per la volta dopo
+try { const g = localStorage.getItem('netGame'); if (g && [...$('#net-game').options].some((o) => o.value === g)) $('#net-game').value = g; } catch (e) {}
+$('#net-game').onchange = () => { try { localStorage.setItem('netGame', $('#net-game').value); } catch (e) {} };
 $('#net-run').onclick = async (e) => {
-  $('#net-results').innerHTML = ['Router di casa', 'Internet', 'Server di gioco'].map((l) => `<div class="net-item"><span class="muted">${l}</span><b>…</b><span class="muted">misurazione</span></div>`).join('');
+  const gameName = $('#net-game').selectedOptions[0] ? $('#net-game').selectedOptions[0].textContent : 'Server di gioco';
+  $('#net-results').innerHTML = ['Router di casa', 'Internet', gameName].map((l) => `<div class="net-item"><span class="muted">${esc(l)}</span><b>…</b><span class="muted">misurazione</span></div>`).join('');
   $('#net-verdict').textContent = '';
   const r = await act(e.target, () => api.sysNetwork($('#net-game').value));
   if (!r || !r.results) return;
   $('#net-results').innerHTML = r.results.map((x) => {
     const cls = x.avg == null ? 'bad' : x.avg < 30 ? 'good' : x.avg < 80 ? 'mid' : 'bad';
-    return `<div class="net-item ${cls}"><span class="muted">${esc(x.label)}</span><b>${x.avg == null ? 'Nessuna risposta' : x.avg + ' ms'}</b><span class="muted">${esc(x.host)} · picco ${x.max ?? '—'} ms · persi ${x.loss ?? 100}%</span></div>`;
+    return `<div class="net-item ${cls}"><span class="muted">${esc(x.label === 'Server di gioco' ? gameName : x.label)}</span><b>${x.avg == null ? 'Nessuna risposta' : x.avg + ' ms'}</b><span class="muted">${esc(x.host)} · picco ${x.max ?? '—'} ms · persi ${x.loss ?? 100}%</span></div>`;
   }).join('');
   $('#net-verdict').textContent = r.verdict;
 };
